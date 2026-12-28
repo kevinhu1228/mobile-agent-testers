@@ -108,6 +108,15 @@ class Compare(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr.decode("utf-8", "replace"))
         self.assertIn("\u0632\u0631 Caf\u00e9", out.stdout.decode("utf-8"))
 
+    def test_version_names_escape_pipes_only_in_table_headers(self):
+        md = compare.render(compare.load(self.a), compare.load(self.b), names=("v1 | beta", "v2 | beta"))
+        self.assertIn("# v1 | beta vs v2 | beta\n", md)
+        self.assertIn("v2 | beta scored higher than v1 | beta", md)
+        self.assertIn(r"| | v1 \| beta | v2 \| beta |", md)
+        for label in ("Goal", "Actions", "Score", "Issues"):
+            self.assertIn(rf"| {label} v1 \| beta | {label} v2 \| beta |", md)
+        self.assertIn(r"| Area | v1 \| beta | v2 \| beta |", md)
+
     def test_identical_names_do_not_collide_area_counts(self):
         a = {"anna": {"score": 5, "goal": "no", "actions": 10, "issues": [], "areas": ["onboarding", "trust"]}}
         b = {"anna": {"score": 7, "goal": "yes", "actions": 8, "issues": [], "areas": ["trust", "trust", "other"]}}
