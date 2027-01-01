@@ -185,9 +185,10 @@ class Facts(Folder):
         blind = [{"nn": "01", "state": None}, {"nn": "02", "state": "b"}]
         circles = [{"nn": f"{n:02}", "state": "ab"[n % 2]} for n in range(1, 16)]
         still = [{"nn": f"{n:02}", "state": "a"} for n in range(1, 7)]
+        mostly_still = [{"nn": f"{n:02}", "state": "a"} for n in range(1, 4)] + [{"nn": "04", "state": None}]
         def stopped(kind):
             return {"type": "result", "subtype": kind, "is_error": True}
-        for notes, result, ended in ((seen, None, "ok"), (blind, None, "no screen"), ([], None, "no screen"), (circles, None, "looped"), (still, None, "stuck"),
+        for notes, result, ended in ((seen, None, "ok"), (blind, None, "no screen"), ([], None, "no screen"), (circles, None, "looped"), (still, None, "stuck"), (mostly_still, None, "ok"),
                                      (seen, stopped("error_max_turns"), "out of turns"), (seen, stopped("error_max_budget_usd"), "out of budget"),
                                      (seen, {"is_error": True, "result": "Claude usage limit reached"}, "model api")):
             self.assertEqual(self.run_it(notes, result)[1]["agent"]["ended"], ended)

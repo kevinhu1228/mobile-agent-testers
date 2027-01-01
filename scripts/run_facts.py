@@ -104,7 +104,8 @@ def ended(status, notes, stopped, report):
         return "model api"
     if not notes or 2 * unread >= len(notes):
         return "no screen"
-    if len(notes) >= 4 and len({s for s in states if s}) == 1:
+    readable = [s for s in states if s]
+    if len(readable) >= 4 and len(set(readable)) == 1:
         return "stuck"
     if stopped:
         return "looped"
